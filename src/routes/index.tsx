@@ -114,7 +114,7 @@ function DashboardPage() {
             {entryCharacters.map((c) => (
               <img
                 key={c.id}
-                src={`/${c.缩略图}`}
+                src={`/pose/${c.缩略图}`}
                 alt={`${characterName(c)} · ${characterTitle(c)}`}
                 loading="lazy"
                 className="aspect-3/2 w-full rounded-lg bg-background object-cover"
@@ -135,7 +135,7 @@ function DashboardPage() {
             {posesData.groups.slice(0, 4).map((g) => (
               <img
                 key={g.key}
-                src={`/${g.order[0].缩略图}`}
+                src={`/pose/${g.order[0].缩略图}`}
                 alt={g.name}
                 loading="lazy"
                 className="aspect-3/4 w-full rounded-lg bg-background object-cover"
@@ -177,7 +177,7 @@ function DashboardPage() {
             {portraits.slice(0, 4).map((p) => (
               <img
                 key={p.id}
-                src={`/${p.缩略图}`}
+                src={`/pose/${p.缩略图}`}
                 alt={portraitTitle(p)}
                 loading="lazy"
                 className="aspect-3/4 w-full rounded-lg bg-background object-cover"
@@ -216,7 +216,7 @@ function DashboardPage() {
               >
                 <div className="relative aspect-3/2 overflow-hidden">
                   <img
-                    src={`/${item.缩略图}`}
+                    src={`/pose/${item.缩略图}`}
                     alt={`${characterName(item)} · ${characterTitle(item)}`}
                     loading="lazy"
                     className="h-full w-full object-cover transition group-hover:scale-[1.03]"
@@ -272,7 +272,7 @@ function DashboardPage() {
               >
                 <div className="relative aspect-4/5 overflow-hidden">
                   <img
-                    src={`/${item.缩略图}`}
+                    src={`/pose/${item.缩略图}`}
                     alt={portraitTitle(item)}
                     loading="lazy"
                     className="h-full w-full object-cover transition group-hover:scale-105"

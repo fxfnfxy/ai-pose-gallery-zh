@@ -272,7 +272,7 @@ function CharactersPage() {
                   className="relative aspect-3/2 cursor-zoom-in overflow-hidden rounded-2xl bg-background"
                 >
                   <img
-                    src={`/${item.缩略图}`}
+                    src={`/pose/${item.缩略图}`}
                     alt={`${characterName(item)} · ${characterTitle(item)}`}
                     loading="lazy"
                     className="h-full w-full object-cover transition duration-300 group-hover:scale-[1.03]"
@@ -346,7 +346,7 @@ function CharactersPage() {
               <div className="grid lg:grid-cols-[1fr_340px]">
                 <div className="relative flex max-h-[82dvh] min-h-[min(400px,62dvh)] items-center justify-center bg-muted/60 p-3 sm:p-4">
                   <ZoomViewport
-                    imageUrl={`/${currentItem.原图}`}
+                    imageUrl={`/pose/${currentItem.原图}`}
                     alt={`${characterName(currentItem)} · ${characterTitle(currentItem)}`}
                     className="h-[64dvh] min-h-0"
                   />
@@ -438,13 +438,13 @@ function CharactersPage() {
                     </Button>
                     <div className="flex flex-wrap gap-2">
                       <Button variant="outline" size="sm" className="min-w-[135px] flex-1" asChild>
-                        <a href={`/${currentItem.原图}`} download={`${currentItem.id}_${currentItem.姓名}.webp`}>
+                        <a href={`/pose/${currentItem.原图}`} download={`${currentItem.id}_${currentItem.姓名}.webp`}>
                           <DownloadIcon className="size-3.5 shrink-0" />
                           <span className="truncate">{t('下载高清原图')}</span>
                         </a>
                       </Button>
                       <Button variant="outline" size="sm" className="min-w-[135px] flex-1" asChild>
-                        <a href={`/${currentItem.原图}`} target="_blank" rel="noopener noreferrer">
+                        <a href={`/pose/${currentItem.原图}`} target="_blank" rel="noopener noreferrer">
                           <ExternalLinkIcon className="size-3.5 shrink-0" />
                           <span className="truncate">{t('新窗口原图')}</span>
                         </a>

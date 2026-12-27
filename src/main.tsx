@@ -21,6 +21,7 @@ const queryClient = new QueryClient({
 
 const router = createRouter({
   routeTree,
+  basepath: '/pose',
   context: { queryClient },
   defaultPreload: 'intent',
   defaultPreloadStaleTime: 0,

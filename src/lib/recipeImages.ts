@@ -1,7 +1,7 @@
 import type { CharacterCardItem, CostumeItem, PortraitItem, PoseItem, RecipeState } from '@/types/gallery'
 
 export function referenceImageUrl(src: string): string {
-  return /^(data:|blob:|https?:\/\/|\/)/i.test(src) ? src : `/${src}`
+  return /^(data:|blob:|https?:\/\/|\/)/i.test(src) ? src : `/pose/${src}`
 }
 
 export function poseThumbPath(pose: PoseItem, useDepth = Boolean(pose.useDepth)): string {

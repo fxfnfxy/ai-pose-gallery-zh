@@ -160,6 +160,7 @@ const comfyProxy = {
 }
 
 export default defineConfig({
+  base: '/pose/',
   publicDir: false,
   plugins: [
     localAssetsAndProxyPlugin(),

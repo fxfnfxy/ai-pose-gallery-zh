@@ -79,7 +79,7 @@ export const posesQuery = queryOptions({
   queryKey: ['gallery', 'poses', DATA_VERSION],
   staleTime: Infinity,
   queryFn: async () => {
-    const res = await fetch(`/data/pose-zh.json?v=${DATA_VERSION}`)
+    const res = await fetch(`/pose/data/pose-zh.json?v=${DATA_VERSION}`)
     if (!res.ok) throw new Error(`加载姿势数据失败: HTTP ${res.status}`)
     const data = (await res.json()) as PoseItem[]
     return buildPoseGroups(data)
@@ -90,7 +90,7 @@ export const costumesQuery = queryOptions({
   queryKey: ['gallery', 'costumes', DATA_VERSION],
   staleTime: Infinity,
   queryFn: async () => {
-    const lists = await Promise.all(['/data/costume-zh.json', '/data/costume-anime-zh.json', '/data/costume-gia-anime-zh.json', '/data/costume-shisei-zh.json'].map(async (url) => {
+    const lists = await Promise.all(['/pose/data/costume-zh.json', '/pose/data/costume-anime-zh.json', '/pose/data/costume-gia-anime-zh.json', '/pose/data/costume-shisei-zh.json'].map(async (url) => {
       const res = await fetch(`${url}?v=${DATA_VERSION}`)
       if (!res.ok) throw new Error(`加载服装数据失败: HTTP ${res.status}`)
       return (await res.json()) as CostumeItem[]
@@ -103,7 +103,7 @@ export const portraitsQuery = queryOptions({
   queryKey: ['gallery', 'portraits', DATA_VERSION],
   staleTime: Infinity,
   queryFn: async () => {
-    const res = await fetch(`/data/portrait-zh.json?v=${DATA_VERSION}`)
+    const res = await fetch(`/pose/data/portrait-zh.json?v=${DATA_VERSION}`)
     if (!res.ok) throw new Error(`加载人像数据失败: HTTP ${res.status}`)
     return (await res.json()) as PortraitItem[]
   },
@@ -113,7 +113,7 @@ export const charactersQuery = queryOptions({
   queryKey: ['gallery', 'characters', DATA_VERSION],
   staleTime: Infinity,
   queryFn: async () => {
-    const res = await fetch(`/data/character-zh.json?v=${DATA_VERSION}`)
+    const res = await fetch(`/pose/data/character-zh.json?v=${DATA_VERSION}`)
     if (!res.ok) throw new Error(`加载角色卡数据失败: HTTP ${res.status}`)
     return (await res.json()) as CharacterCardItem[]
   },

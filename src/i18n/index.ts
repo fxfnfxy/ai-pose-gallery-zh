@@ -87,8 +87,8 @@ export function loadEnCharacterPromptData(): Promise<{
   }
   if (!enCharacterPromptDataPromise) {
     enCharacterPromptDataPromise = Promise.all([
-      loadJson<Record<string, CharacterLabels>>(`/data/i18n/en/characters.json?v=${I18N_DATA_VERSION}`),
-      loadJson<Dict>(`/data/i18n/en/terms.json?v=${I18N_DATA_VERSION}`),
+      loadJson<Record<string, CharacterLabels>>(`/pose/data/i18n/en/characters.json?v=${I18N_DATA_VERSION}`),
+      loadJson<Dict>(`/pose/data/i18n/en/terms.json?v=${I18N_DATA_VERSION}`),
     ]).then(([characters, terms]) => ({ characters, terms }))
   }
   return enCharacterPromptDataPromise
@@ -98,10 +98,10 @@ async function loadResources(lang: Lang): Promise<Pick<State, 'ui' | 'data'>> {
   if (lang === 'zh') return { ui: {}, data: EMPTY }
   const [ui, poses, costumes, characters, terms] = await Promise.all([
     (lang === 'en' ? import('./locales/en') : import('./locales/th')).then((m) => m.default as Dict),
-    loadJson(`/data/i18n/${lang}/poses.json?v=${I18N_DATA_VERSION}`),
-    loadJson(`/data/i18n/${lang}/costumes.json?v=${I18N_DATA_VERSION}`),
-    loadJson<Record<string, CharacterLabels>>(`/data/i18n/${lang}/characters.json?v=${I18N_DATA_VERSION}`),
-    loadJson(`/data/i18n/${lang}/terms.json?v=${I18N_DATA_VERSION}`),
+    loadJson(`/pose/data/i18n/${lang}/poses.json?v=${I18N_DATA_VERSION}`),
+    loadJson(`/pose/data/i18n/${lang}/costumes.json?v=${I18N_DATA_VERSION}`),
+    loadJson<Record<string, CharacterLabels>>(`/pose/data/i18n/${lang}/characters.json?v=${I18N_DATA_VERSION}`),
+    loadJson(`/pose/data/i18n/${lang}/terms.json?v=${I18N_DATA_VERSION}`),
   ])
   return { ui, data: { poses, costumes, characters, terms } }
 }
