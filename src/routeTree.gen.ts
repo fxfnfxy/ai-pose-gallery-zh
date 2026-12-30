@@ -15,6 +15,7 @@ import { Route as CharactersRouteImport } from './routes/characters'
 import { Route as CostumesRouteImport } from './routes/costumes'
 import { Route as GuideRouteImport } from './routes/guide'
 import { Route as McpGuideRouteImport } from './routes/mcp-guide'
+import { Route as PortraitPosesRouteImport } from './routes/portrait-poses'
 import { Route as PortraitsRouteImport } from './routes/portraits'
 import { Route as PosesRouteImport } from './routes/poses'
 import { Route as SettingsRouteImport } from './routes/settings'
@@ -50,6 +51,11 @@ const McpGuideRoute = McpGuideRouteImport.update({
   path: '/mcp-guide',
   getParentRoute: () => rootRouteImport,
 } as any)
+const PortraitPosesRoute = PortraitPosesRouteImport.update({
+  id: '/portrait-poses',
+  path: '/portrait-poses',
+  getParentRoute: () => rootRouteImport,
+} as any)
 const PortraitsRoute = PortraitsRouteImport.update({
   id: '/portraits',
   path: '/portraits',
@@ -78,6 +84,7 @@ export interface FileRoutesByFullPath {
   '/costumes': typeof CostumesRoute
   '/guide': typeof GuideRoute
   '/mcp-guide': typeof McpGuideRoute
+  '/portrait-poses': typeof PortraitPosesRoute
   '/portraits': typeof PortraitsRoute
   '/poses': typeof PosesRoute
   '/settings': typeof SettingsRoute
@@ -90,6 +97,7 @@ export interface FileRoutesByTo {
   '/costumes': typeof CostumesRoute
   '/guide': typeof GuideRoute
   '/mcp-guide': typeof McpGuideRoute
+  '/portrait-poses': typeof PortraitPosesRoute
   '/portraits': typeof PortraitsRoute
   '/poses': typeof PosesRoute
   '/settings': typeof SettingsRoute
@@ -103,6 +111,7 @@ export interface FileRoutesById {
   '/costumes': typeof CostumesRoute
   '/guide': typeof GuideRoute
   '/mcp-guide': typeof McpGuideRoute
+  '/portrait-poses': typeof PortraitPosesRoute
   '/portraits': typeof PortraitsRoute
   '/poses': typeof PosesRoute
   '/settings': typeof SettingsRoute
@@ -117,6 +126,7 @@ export interface FileRouteTypes {
     | '/costumes'
     | '/guide'
     | '/mcp-guide'
+    | '/portrait-poses'
     | '/portraits'
     | '/poses'
     | '/settings'
@@ -129,6 +139,7 @@ export interface FileRouteTypes {
     | '/costumes'
     | '/guide'
     | '/mcp-guide'
+    | '/portrait-poses'
     | '/portraits'
     | '/poses'
     | '/settings'
@@ -141,6 +152,7 @@ export interface FileRouteTypes {
     | '/costumes'
     | '/guide'
     | '/mcp-guide'
+    | '/portrait-poses'
     | '/portraits'
     | '/poses'
     | '/settings'
@@ -154,6 +166,7 @@ export interface RootRouteChildren {
   CostumesRoute: typeof CostumesRoute
   GuideRoute: typeof GuideRoute
   McpGuideRoute: typeof McpGuideRoute
+  PortraitPosesRoute: typeof PortraitPosesRoute
   PortraitsRoute: typeof PortraitsRoute
   PosesRoute: typeof PosesRoute
   SettingsRoute: typeof SettingsRoute
@@ -204,6 +217,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof McpGuideRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/portrait-poses': {
+      id: '/portrait-poses'
+      path: '/portrait-poses'
+      fullPath: '/portrait-poses'
+      preLoaderRoute: typeof PortraitPosesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
     '/portraits': {
       id: '/portraits'
       path: '/portraits'
@@ -242,6 +262,7 @@ const rootRouteChildren: RootRouteChildren = {
   CostumesRoute: CostumesRoute,
   GuideRoute: GuideRoute,
   McpGuideRoute: McpGuideRoute,
+  PortraitPosesRoute: PortraitPosesRoute,
   PortraitsRoute: PortraitsRoute,
   PosesRoute: PosesRoute,
   SettingsRoute: SettingsRoute,

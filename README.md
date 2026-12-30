@@ -325,6 +325,8 @@ git clone --depth 1 https://github.com/anhao/ai-pose-gallery-zh.git
 
 需要 **Node.js 20+** 与 **pnpm**：
 
+> 🧩 **写真动作 Skill（新增）**：已合并 [kkkm2238/ai-portrait-pose-skill](https://github.com/kkkm2238/ai-portrait-pose-skill) 的 72 个写真动作、白模参考图与拆动作方法。启动后访问 `/portrait-poses`：可按组/用途筛选、复制单条动作文字、选 4/6/9 个动作生成宫格提示词，或一键「用作姿势参考」送到合成台。完整 Skill 文件在 `skills/ai-portrait-pose/`，集成说明见 [docs/portrait-pose-skill.md](docs/portrait-pose-skill.md)。
+
 ```bash
 # 1. 安装依赖
 pnpm install

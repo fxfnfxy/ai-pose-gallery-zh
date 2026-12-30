@@ -32,6 +32,7 @@ APP_DATA=(
   data/costume-shisei-zh.json
   data/portrait-zh.json
   data/character-zh.json
+  data/portrait-poses-zh.json
   data/i18n/en/poses.json
   data/i18n/en/costumes.json
   data/i18n/en/characters.json

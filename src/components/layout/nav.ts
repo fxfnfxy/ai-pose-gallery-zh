@@ -33,6 +33,7 @@ export const navGroups: NavGroup[] = [
       { title: '图库总览', to: '/', icon: LayoutDashboardIcon },
       { title: 'AI 角色合成台', to: '/studio', icon: SparklesIcon, badge: 'PRO' },
       { title: '角色卡创作台', to: '/character-studio', icon: WandSparklesIcon, isNew: true },
+      { title: '写真动作 Skill', to: '/portrait-poses', icon: BookOpenIcon, badge: '72', isNew: true },
     ],
   },
   {
