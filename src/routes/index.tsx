@@ -79,7 +79,7 @@ function DashboardPage() {
           title={t('动作姿势 (Pose)')}
           value={t('{n} 组', { n: posesData.groups.length })}
           icon={<PersonStandingIcon />}
-          desc={t('{n} 张 · 白模/深度', { n: posesData.items.length })}
+          desc={t('{n} 张 · 线稿/深度', { n: posesData.items.length })}
         />
         <StatCard
           title={t('服装穿搭 (Costume)')}

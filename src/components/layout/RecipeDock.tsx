@@ -177,7 +177,7 @@ export function RecipeDock() {
                       onClick={toggleRecipePoseDepth}
                       className="mt-0.5 inline-flex items-center gap-1 rounded bg-background/80 px-1 py-0.5 text-[10px] leading-none text-muted-foreground hover:text-foreground"
                     >
-                      <span className={!recipe.pose.useDepth ? 'font-semibold text-foreground' : ''}>{t('白模')}</span>
+                <span className={!recipe.pose.useDepth ? 'font-semibold text-foreground' : ''}>{t('线稿')}</span>
                       <span>/</span>
                       <span className={recipe.pose.useDepth ? 'font-semibold text-primary' : ''}>{t('深度')}</span>
                     </button>

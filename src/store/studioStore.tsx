@@ -317,7 +317,7 @@ export function StudioProvider({ children }: { children: ReactNode }) {
   const toggleRecipePoseDepth = () => {
     const next = !(recipe.pose?.useDepth ?? poseDepthMode)
     setPoseDepthMode(next)
-    toast.success(next ? t('已切换姿势图为：深度图 (Depth)') : t('已切换姿势图为：素体白模'))
+      toast.success(next ? t('已切换姿势图为：深度图 (Depth)') : t('已切换姿势图为：线稿'))
   }
 
   const setRecipeMode = (mode: 'mix' | 'character') => {
