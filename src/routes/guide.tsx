@@ -35,7 +35,7 @@ function GuidePage() {
           <Badge>{t('3. 姿势 + 附图')}</Badge>
           <h3 className="mt-2 text-sm font-semibold">{t('动作姿势库 (1,439)')}</h3>
           <p className="mt-1 text-xs text-muted-foreground">
-            {t('挑选 5 视角 3D 素体白模或深度图（Depth），结合云端 API 或本地 ComfyUI 一键生成角色立绘。')}
+          {t('挑选 5 视角线稿或深度图（Depth），结合云端 API 或本地 ComfyUI 一键生成角色立绘。')}
           </p>
         </div>
       </Section>

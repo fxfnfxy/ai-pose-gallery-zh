@@ -1,16 +1,18 @@
 import { ZoomViewport } from '@/components/common/ZoomViewport'
 import { useSuspenseQuery } from '@tanstack/react-query'
-import { createFileRoute } from '@tanstack/react-router'
+import { createFileRoute, useNavigate } from '@tanstack/react-router'
 import {
   CheckIcon,
   ChevronLeftIcon,
   ChevronRightIcon,
   CopyIcon,
+  DicesIcon,
   DownloadIcon,
   ExternalLinkIcon,
   PlusIcon,
   RotateCcwIcon,
   SearchIcon,
+  SparklesIcon,
 } from 'lucide-react'
 import { useEffect, useMemo, useState } from 'react'
 import { toast } from '@/lib/notifications'
@@ -39,6 +41,7 @@ export const Route = createFileRoute('/poses')({
 function PosesPage() {
   const { data } = useSuspenseQuery(posesQuery)
   const { recipe, togglePose, safeMode, requestUnlockNsfw, poseDepthMode, setPoseDepthMode } = useStudio()
+  const navigate = useNavigate()
 
   const [line, setLine] = useState('')
   const [category, setCategory] = useState('all')
@@ -48,6 +51,7 @@ function PosesPage() {
   const [shown, setShown] = useState(60)
   const [hoverAngles, setHoverAngles] = useState<Record<string, string>>({})
   const [viewer, setViewer] = useState<{ groupIndex: number; item: PoseItem } | null>(null)
+  const [urlRestored, setUrlRestored] = useState(false)
 
   const activeLine = safeMode && line && isNsfwPoseSystem(line) ? '' : line
 
@@ -102,6 +106,75 @@ function PosesPage() {
     setShown(60)
   }
 
+  // 深链：?pose=<图片 id>&depth=1 直接打开对应姿势，方便把某个视角发给别人。
+  useEffect(() => {
+    if (urlRestored) return
+    setUrlRestored(true)
+    const params = new URLSearchParams(window.location.search)
+    const poseId = params.get('pose')
+    if (!poseId) return
+    const wantDepth = params.get('depth') === '1' || params.get('style') === 'depth'
+    const gIdx = baseGroups.findIndex((g) => g.items.some((x) => x.id === poseId))
+    if (gIdx < 0) return
+    const item = baseGroups[gIdx].items.find((x) => x.id === poseId)
+    if (!item) return
+    if (wantDepth && !poseDepthMode) setPoseDepthMode(true)
+    setViewer({ groupIndex: gIdx, item })
+  }, [urlRestored, baseGroups, poseDepthMode, setPoseDepthMode])
+
+  // 打开/切换/关闭弹窗时把当前姿势与参考模式写回地址栏，关闭时清掉。
+  useEffect(() => {
+    if (!urlRestored) return
+    const url = new URL(window.location.href)
+    if (viewer) {
+      url.searchParams.set('pose', viewer.item.id)
+      if (poseDepthMode) url.searchParams.set('depth', '1')
+      else url.searchParams.delete('depth')
+    } else {
+      url.searchParams.delete('pose')
+      url.searchParams.delete('depth')
+    }
+    window.history.replaceState(window.history.state, '', `${url.pathname}${url.search}${url.hash}`)
+  }, [viewer, poseDepthMode, urlRestored])
+
+  const openRandomPose = () => {
+    if (!filteredGroups.length) {
+      toast.error(t('当前筛选下没有可抽取的姿势'))
+      return
+    }
+    const grp = filteredGroups[Math.floor(Math.random() * filteredGroups.length)]
+    const candidates = grp.order.filter((x) => !angle || x.角度 === angle)
+    const item = candidates[Math.floor(Math.random() * candidates.length)] || grp.order[0]
+    if (!item) return
+    setViewer({ groupIndex: filteredGroups.indexOf(grp), item })
+  }
+
+  const copyText = async (text: string, okMessage: string) => {
+    try {
+      await navigator.clipboard.writeText(text)
+      toast.success(okMessage)
+    } catch {
+      toast.error(t('复制失败，请手动选择文本复制'))
+    }
+  }
+
+  const copyPosePrompt = (it: PoseItem) => {
+    const mode = poseDepthMode ? t('深度图') : t('线稿')
+    const text = [
+      poseName(it),
+      `${t('动作分类')}：${term(it.分类)} · ${term(it.体系)}`,
+      `${t('视角')}：${term(it.角度)} · ${t('参考模式')}：${mode}`,
+      t('用法：以参考图中的姿势为准，保留身体朝向、重心、手部位置、腿脚关系和镜头角度；参考图只用于动作示意。'),
+    ].join('\n')
+    void copyText(text, t('已复制姿势说明'))
+  }
+
+  const sendPoseToStudio = (it: PoseItem) => {
+    const picked = recipe.pose?.id === it.id && Boolean(recipe.pose?.useDepth) === poseDepthMode
+    if (!picked) togglePose(it)
+    void navigate({ to: '/studio' })
+  }
+
   // Keyboard navigation in dialog
   useEffect(() => {
     if (!viewer) return
@@ -143,7 +216,7 @@ function PosesPage() {
         title={t('动作姿势库')}
         actions={
           <div className="flex flex-wrap items-center gap-2">
-            {/* 素体白模 / 深度图 切换 */}
+            {/* 线稿 / 深度图 切换 */}
             <div className="inline-flex items-center rounded-lg border border-border/70 bg-muted p-0.5">
               <button
                 type="button"
@@ -155,7 +228,7 @@ function PosesPage() {
                     : 'text-muted-foreground hover:text-foreground'
                 )}
               >
-                {t('素体白模')}
+                {t('线稿')}
               </button>
               <button
                 type="button"
@@ -196,6 +269,51 @@ function PosesPage() {
           </div>
         }
       />
+
+      {/* 参考工作台总览：从挑姿势到出图的快捷入口 */}
+      <section className="relative overflow-hidden rounded-[24px] border border-border/70 bg-gradient-to-br from-primary/15 via-muted to-background p-5 sm:p-6">
+        <div className="pointer-events-none absolute -top-24 -right-20 size-64 rounded-full bg-primary/10 blur-3xl" aria-hidden="true" />
+        <div className="relative flex flex-col gap-5 lg:flex-row lg:items-end lg:justify-between">
+          <div className="max-w-2xl">
+            <Badge variant="secondary" className="mb-2">POSE WORKBENCH</Badge>
+            <h2 className="text-xl font-bold tracking-tight sm:text-2xl">{t('挑一个姿势，下一步直接出图')}</h2>
+            <p className="mt-2 text-sm leading-relaxed text-muted-foreground">
+              {t('把同一姿势的线稿与深度图放在一起对照：先按视角筛选、放大核对关节和重心，再一键送进 AI 合成台。')}
+            </p>
+            <div className="mt-4 flex flex-wrap gap-2 text-xs">
+              <span className="rounded-full bg-background/80 px-3 py-1 font-medium shadow-xs">{t('{n} 组姿势', { n: baseGroups.length })}</span>
+              <span className="rounded-full bg-background/80 px-3 py-1 font-medium shadow-xs">{t('{n} 张参考图', { n: baseItems.length })}</span>
+              <span className="rounded-full bg-background/80 px-3 py-1 font-medium shadow-xs">{t('5 个视角')}</span>
+              <span className="rounded-full bg-background/80 px-3 py-1 font-medium shadow-xs">{t('线稿 + 深度图')}</span>
+              {safeMode && <span className="rounded-full bg-emerald-500/10 px-3 py-1 font-medium text-emerald-700 dark:text-emerald-300">{t('安全模式已开启')}</span>}
+            </div>
+          </div>
+          <div className="flex shrink-0 flex-wrap gap-2">
+            <Button onClick={openRandomPose} className="shadow-sm">
+              <DicesIcon className="size-4" />
+              {t('随机姿势')}
+            </Button>
+            <Button variant="outline" onClick={() => void navigate({ to: '/studio' })}>
+              <SparklesIcon className="size-4" />
+              {t('去 AI 合成台')}
+            </Button>
+          </div>
+        </div>
+        <ol className="relative mt-5 grid gap-2 text-xs text-muted-foreground sm:grid-cols-3">
+          <li className="flex items-center gap-2 rounded-xl bg-background/65 px-3 py-2 backdrop-blur-sm">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">1</span>
+            <span>{t('挑姿势：按体系、分类或关键词筛选')}</span>
+          </li>
+          <li className="flex items-center gap-2 rounded-xl bg-background/65 px-3 py-2 backdrop-blur-sm">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">2</span>
+            <span>{t('对视角：切换线稿 / 深度图，核对动作')}</span>
+          </li>
+          <li className="flex items-center gap-2 rounded-xl bg-background/65 px-3 py-2 backdrop-blur-sm">
+            <span className="flex size-5 shrink-0 items-center justify-center rounded-full bg-primary text-[10px] font-bold text-primary-foreground">3</span>
+            <span>{t('点「用此姿势生成」，带着参考图去合成台')}</span>
+          </li>
+        </ol>
+      </section>
 
       {/* 体系切换药丸 */}
       <div className="flex gap-2 overflow-x-auto pb-1 sm:flex-wrap sm:pb-0">
@@ -516,7 +634,7 @@ function PosesPage() {
                               !poseDepthMode ? 'bg-background text-foreground shadow-2xs' : 'text-muted-foreground'
                             )}
                           >
-                            {t('白模')}
+                            {t('线稿')}
                           </button>
                           <button
                             type="button"
@@ -532,6 +650,11 @@ function PosesPage() {
                       </div>
                       <DialogTitle className="mt-2 text-lg leading-snug">{poseName(it)}</DialogTitle>
                     </DialogHeader>
+                    <p className="text-xs leading-relaxed text-muted-foreground">
+                      {poseDepthMode
+                        ? t('深度图用明暗层次表达身体前后与重心，适合作为 Depth / ControlNet 类参考。')
+                        : t('线稿用清晰轮廓表达关节、重心与遮挡关系，适合作为图生图或角色姿势参考。')}
+                    </p>
 
                     <div className="flex items-center justify-between rounded-lg bg-muted px-2.5 py-1.5 font-mono text-xs">
                       <span className="truncate">{it.id}</span>
@@ -579,17 +702,27 @@ function PosesPage() {
                       <dt className="text-muted-foreground">{t('动作分类')}</dt>
                       <dd className="font-medium">{term(it.分类)}</dd>
                       <dt className="text-muted-foreground">{t('当前模式')}</dt>
-                      <dd className="font-medium">{poseDepthMode ? t('深度图 (Depth Map)') : t('3D 素体白模')}</dd>
+                      <dd className="font-medium">{poseDepthMode ? t('深度图 (Depth Map)') : t('线稿参考')}</dd>
                       <dt className="text-muted-foreground">{t('原图尺寸')}</dt>
                       <dd className="font-medium">900 × 1200 {poseDepthMode ? 'WebP' : 'PNG'}</dd>
                     </dl>
                   </div>
 
                   <div className="flex flex-col gap-2">
-                    <Button onClick={() => togglePose(it)} variant={picked ? 'secondary' : 'default'}>
-                      {picked ? <CheckIcon className="size-4" /> : <PlusIcon className="size-4" />}
-                      {picked ? t('已在角色配方中（点击移除）') : t('加入角色配方（{mode}）', { mode: poseDepthMode ? t('深度图') : t('白模') })}
+                    <Button onClick={() => sendPoseToStudio(it)}>
+                      <SparklesIcon className="size-4" />
+                      {picked ? t('已选好，去合成台生成') : t('用此姿势生成')}
                     </Button>
+                    <div className="grid grid-cols-2 gap-2">
+                      <Button onClick={() => togglePose(it)} variant={picked ? 'secondary' : 'outline'} size="sm">
+                        {picked ? <CheckIcon className="size-3.5" /> : <PlusIcon className="size-3.5" />}
+                        {picked ? t('移出配方') : t('仅加入配方')}
+                      </Button>
+                      <Button variant="outline" size="sm" onClick={() => copyPosePrompt(it)}>
+                        <CopyIcon className="size-3.5" />
+                        {t('复制姿势说明')}
+                      </Button>
+                    </div>
                     <div className="grid grid-cols-2 gap-2">
                       <Button variant="outline" size="sm" asChild>
                         <a href={`/${activeImgPath}`} download={`${it.id}${poseDepthMode ? '_depth.webp' : '.png'}`}>
@@ -604,6 +737,15 @@ function PosesPage() {
                         </a>
                       </Button>
                     </div>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      className="text-muted-foreground"
+                      onClick={() => void copyText(window.location.href, t('已复制当前姿势的分享链接'))}
+                    >
+                      <CopyIcon className="size-3.5" />
+                      {t('复制当前视角的分享链接')}
+                    </Button>
                   </div>
                 </div>
               </div>

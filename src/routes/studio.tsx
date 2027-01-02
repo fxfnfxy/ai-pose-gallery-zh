@@ -809,7 +809,7 @@ function StudioPage() {
                           {recipe.pose.source !== 'upload' && (
                             <div
                               role="group"
-                              aria-label={t('切换素体白模或深度图')}
+                  aria-label={t('切换线稿或深度图')}
                               className="inline-flex shrink-0 items-center rounded-md border border-border/70 bg-muted/70 p-0.5 text-[10px] leading-none"
                             >
                               <button
@@ -823,7 +823,7 @@ function StudioPage() {
                                     : 'text-muted-foreground hover:text-foreground'
                                 }`}
                               >
-                                {t('白模')}
+                    {t('线稿')}
                               </button>
                               <button
                                 type="button"

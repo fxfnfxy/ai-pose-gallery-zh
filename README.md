@@ -327,6 +327,8 @@ git clone --depth 1 https://github.com/anhao/ai-pose-gallery-zh.git
 
 > 🧩 **写真动作 Skill（新增）**：已合并 [kkkm2238/ai-portrait-pose-skill](https://github.com/kkkm2238/ai-portrait-pose-skill) 的 72 个写真动作、白模参考图与拆动作方法。启动后访问 `/portrait-poses`：可按组/用途筛选、复制单条动作文字、选 4/6/9 个动作生成宫格提示词，或一键「用作姿势参考」送到合成台。完整 Skill 文件在 `skills/ai-portrait-pose/`，集成说明见 [docs/portrait-pose-skill.md](docs/portrait-pose-skill.md)。
 
+> 🧭 **姿势参考工作台（升级）**：`/poses` 新增 POSE WORKBENCH 总览、随机姿势、`?pose=<id>&depth=1` 深链分享、复制姿势说明，以及「用此姿势生成」一键送往合成台；默认参考风格按实际素材更名为「线稿 / 深度图」。与 WaveSpeed AI 公开页面只做能力对标，未复制其闭源素材或代码，详见 [docs/wavespeed-pose-gallery-comparison.md](docs/wavespeed-pose-gallery-comparison.md)。
+
 ```bash
 # 1. 安装依赖
 pnpm install
